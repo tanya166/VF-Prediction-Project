@@ -2,24 +2,24 @@
 
 ## Overview
 
-This project investigates the prediction of visual field (VF) sensitivity maps from color fundus photographs (CFPs) using deep learning and longitudinal patient information.
+This project investigates the prediction of visual field (VF) sensitivity maps from color fundus photographs (CFPs) using deep learning and previous-visit patient information.
 
-The objective is to estimate the sensitivity values at **59 Octopus G1 visual field locations** directly from retinal fundus images, with the additional use of previous visual field measurements to improve prediction.
+The objective is to estimate sensitivity values at **59 Octopus G1 visual field locations** directly from retinal fundus images, with the additional use of previous visual field measurements to improve prediction.
 
-The project explores whether combining image-based representations with longitudinal clinical information can provide more accurate visual field predictions than image-only or history-only approaches.
+The project explores whether combining image-based representations with historical clinical information can provide more accurate visual field predictions than image-only or history-only approaches.
 
 ## Research Objectives
 
 - Predict pointwise visual field sensitivity from color fundus photographs.
 - Investigate the contribution of optic disc and optic cup segmentation information.
-- Evaluate whether longitudinal visual field history improves prediction performance.
+- Evaluate whether previous visual field measurements improve prediction performance.
 - Compare CNN-based architectures and Transformer-based image representations.
 - Assess whether combining image and history-based predictions outperforms individual approaches.
 - Evaluate model reliability through patient-level validation and statistical comparisons.
 
 ## Dataset
 
-The project uses the **GRAPE (Glaucoma Retinal Analysis and Progression Evaluation) dataset**, a multimodal dataset containing retinal fundus photographs and longitudinal visual field information.
+The project uses the **GRAPE (Glaucoma Retinal Analysis and Progression Evaluation) dataset**, a multimodal dataset containing retinal fundus photographs and visual field information from multiple patient visits.
 
 ### Input data
 
@@ -32,7 +32,7 @@ The project uses the **GRAPE (Glaucoma Retinal Analysis and Progression Evaluati
 
 The model predicts sensitivity values at 59 Octopus G1 visual field locations.
 
-The dataset contains 631 records, with 368 records having available prior-visit history, covering 106 unique patients in the history-based evaluation.
+The dataset contains 631 records, with 368 records having available previous-visit history, covering 106 unique patients in the history-based evaluation.
 
 ## Methodology
 
@@ -62,14 +62,12 @@ The following architectures are explored:
 | MobileNetV3-Large | CNN |
 | Swin-T | Vision Transformer |
 
-### 3. Longitudinal feature engineering
+### 3. Previous-visit feature engineering
 
-Previous visual field information is incorporated through longitudinal features.
-
-The features include:
+Previous visual field information is incorporated through the following features:
 
 - `PREV`: Measurements from the most recent earlier visit.
-- `HIST`: Mean measurements across earlier visits.
+- `HIST`: Mean measurements across all earlier visits.
 - `GAP`: Difference in visit numbers.
 - `NPREV`: Number of previous visits.
 - `HASPREV`: Indicator of whether previous-visit information is available.
@@ -82,13 +80,13 @@ The project investigates different prediction strategies:
 
 - Image-only prediction.
 - History-only prediction.
-- Image and longitudinal feature fusion.
+- Image and previous-visit feature fusion.
 - Ensemble predictions combining CNN and Swin-T representations.
-- Longitudinal prediction blends combining image-based predictions with history-based baselines.
+- Prediction blends combining image-based predictions with history-based baselines.
 
 The headline configuration is:
 
-**DenseNet201 + Swin-T with ROI, OD/OC, clinical, and longitudinal information.**
+**DenseNet201 + Swin-T with ROI, OD/OC, clinical, and previous-visit information.**
 
 ## Model Evaluation
 
@@ -110,7 +108,7 @@ To assess generalization and reduce information leakage, the project incorporate
 - Patient-level cross-validation.
 - Patient-level leakage audits.
 - Multi-seed stability evaluation.
-- History-feature ablation studies.
+- Previous-visit feature ablation studies.
 - Statistical comparisons against history-only baselines.
 - Prediction calibration and uncertainty analysis.
 
@@ -118,7 +116,7 @@ To assess generalization and reduce information leakage, the project incorporate
 
 ### 1. Multi-seed stability (T1)
 
-The headline DenseNet201 + Swin-T longitudinal blend was evaluated across three seeds: 42, 43, and 44.
+The headline DenseNet201 + Swin-T prediction blend was evaluated across three seeds: 42, 43, and 44.
 
 | Model | Seed 42 | Seed 43 | Seed 44 | Mean MAE |
 |---|---:|---:|---:|---:|
@@ -170,82 +168,11 @@ These metrics are not interchangeable and should be reported with their aggregat
 
 *Note: The pooled MAE reproduced by the latest diagnostic is 3.0821, while the earlier T1 table reported 3.0848. This small difference should be reconciled against the final saved evaluation outputs before publication.*
 
-## Repository Structure
-
-A suggested repository structure:
-
-```text
-glaucoma-vf-prediction/
-│
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── README.md
-│
-├── notebooks/
-│   ├── data_preprocessing.ipynb
-│   ├── model_training.ipynb
-│   ├── ensemble_analysis.ipynb
-│   └── validation.ipynb
-│
-├── src/
-│   ├── data_preprocessing.py
-│   ├── vf_models.py
-│   ├── vf_gnn.py
-│   ├── feature_engineering.py
-│   ├── training.py
-│   └── evaluation.py
-│
-├── results/
-│   ├── cv/
-│   ├── metrics/
-│   └── figures/
-│
-├── verification/
-│   ├── leakage_audit.py
-│   ├── seed_stability.py
-│   ├── statistical_tests.py
-│   └── calibration.py
-│
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
-
-## Installation
-
-Clone the repository:
-
-```bash
-git clone <YOUR_REPOSITORY_URL>
-cd glaucoma-vf-prediction
-```
-
-Create and activate a virtual environment:
-
-```bash
-python -m venv .venv
-```
-
-Windows:
-
-```bash
-.venv\Scripts\activate
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
 ## Dataset Setup
 
-The GRAPE dataset is not included in this repository.
+The GRAPE dataset is not included in this project.
 
-Obtain access to the dataset through its official distribution channel and place the downloaded files in the appropriate `data/raw/` directory.
-
-Update dataset paths and configuration variables before running preprocessing or training scripts.
+Obtain access to the dataset through its official distribution channel. Dataset paths and configuration variables must be updated before running preprocessing or training experiments.
 
 ## Reproducibility
 
@@ -258,7 +185,7 @@ Update dataset paths and configuration variables before running preprocessing or
 ## Limitations
 
 - The dataset is relatively limited in size.
-- Longitudinal history is available for only a subset of records.
+- Previous-visit history is available for only a subset of records.
 - The current dataset table does not provide actual visit dates, limiting calendar-time-based validation.
 - Performance differences across patient subgroups require careful interpretation.
 - The clinical significance of the observed MAE improvements has not yet been established.
@@ -266,7 +193,7 @@ Update dataset paths and configuration variables before running preprocessing or
 
 ## Research Scope
 
-This project focuses on evaluating the feasibility of combining retinal image representations and longitudinal visual field information for pointwise visual field prediction.
+This project focuses on evaluating the feasibility of combining retinal image representations and previous visual field measurements for pointwise visual field prediction.
 
 The goal is not to replace standard clinical visual field testing, but to investigate whether retinal imaging and available patient history can provide useful complementary information for glaucoma assessment.
 
